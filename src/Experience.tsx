@@ -1,52 +1,70 @@
 import React, { useRef, useState } from "react";
-import { useFrame, extend, useThree } from "@react-three/fiber";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as THREE from "three";
+import {
+  OrbitControls,
+  TransformControls,
+  PivotControls,
+  Html,
+  Text,
+  Float,
+  MeshReflectorMaterial,
+} from "@react-three/drei";
 
-extend({ OrbitControls });
 function Experience() {
-  const { camera, gl } = useThree();
-  // This reference will give us direct access to the mesh
-  const torusKnotMeshRef = useRef<THREE.Mesh>(null);
-  const torusMeshRef = useRef<THREE.Mesh>(null);
+  const cubeRef = useRef<THREE.Mesh>(null);
+  const sphereRef = useRef<THREE.Mesh>(null);
 
-  // Set up state for the hovered and active state
-  const [hovered, setHover] = useState(false);
-  const [active, setActive] = useState(false);
-  // Subscribe this component to the render-loop, rotate the mesh every frame
-  useFrame((state, delta) => {
-    const angle = state.clock.elapsedTime;
-
-    state.camera.position.x = Math.sin(angle) * 6;
-    state.camera.position.z = Math.cos(angle) * 6;
-    state.camera.lookAt(0, 0, 0);
-    if (torusKnotMeshRef.current) {
-      torusKnotMeshRef.current.rotation.x += delta;
-    }
-    if (torusMeshRef.current) {
-      torusMeshRef.current.rotation.x += delta;
-    }
-  });
+  //This reference will give us direct access to the mesh
 
   return (
     <>
-      {/* <orbitControls args={[camera, gl.domElement]} /> */}
+      <OrbitControls makeDefault />
       <directionalLight position={[1, 2, 3]} intensity={4.5} />
-      <ambientLight intensity={1.5} />
-      <group>
-        <mesh position-x={-2} ref={torusMeshRef}>
-          <torusGeometry />
+      <ambientLight intensity={0.5} />
+      <PivotControls anchor={[0, 0, 0]} depthTest={false} lineWidth={2}>
+        <mesh ref={sphereRef} position-x={-2}>
+          <sphereGeometry />
           <meshStandardMaterial color="orange" />
+          <Html
+            position={[-0.5, -1, 0]}
+            wrapperClass="label"
+            center
+            occlude={[sphereRef, cubeRef]}
+          >
+            Mueve el anillo 🖐️
+          </Html>
         </mesh>
-        <mesh position-x={2} ref={torusKnotMeshRef} scale={active ? 1.5 : 1}>
-          <torusGeometry />
-          <meshStandardMaterial color="mediumpurple" />
-        </mesh>
-      </group>
-      <mesh position-y={-2} rotation-x={-Math.PI * 0.5} scale={10}>
-        <planeGeometry />
-        <meshStandardMaterial color="greenyellow" />
+      </PivotControls>
+      <mesh ref={cubeRef} position-x={2}>
+        <boxGeometry />
+        <meshStandardMaterial color="mediumpurple" />
       </mesh>
+      <TransformControls
+        object={cubeRef as React.RefObject<THREE.Object3D>}
+        mode="translate"
+      />
+
+      <mesh position-y={-1} rotation-x={-Math.PI * 0.5} scale={10}>
+        <planeGeometry />
+        <MeshReflectorMaterial
+          resolution={512}
+          blur={[1000, 1000]}
+          mixBlur={1}
+          mirror={0.75}
+          color={"greenyellow"}
+        />
+      </mesh>
+      <Float>
+        <Text
+          maxWidth={5}
+          font="./Bangers-Regular.ttf"
+          fontSize={1}
+          position-y={2}
+          color="salmon"
+        >
+          Mueve los objetos 🖐️
+        </Text>
+      </Float>
     </>
   );
 }
